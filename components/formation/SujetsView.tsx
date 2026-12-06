@@ -5,9 +5,23 @@ import { KINDS, intitule, sujetsOf, type Exercice } from "@/lib/sujets";
 import { Consigne, Methode, Sujet } from "./ExerciceCard";
 import { KitT1View } from "./KitT1View";
 
+/** Type de sujet à ouvrir, choisi depuis les ressources d'une tâche. */
+export const SUJETS_KIND_KEY = "sujets:kind";
+
+function initialKind(): Exercice["kind"] {
+  try {
+    const k = sessionStorage.getItem(SUJETS_KIND_KEY);
+    sessionStorage.removeItem(SUJETS_KIND_KEY);
+    if (k && KINDS.some((x) => x.kind === k)) return k as Exercice["kind"];
+  } catch {
+    /* stockage indisponible */
+  }
+  return "ee3";
+}
+
 /** Banque de sujets : une épreuve à la fois, classée par thème, avec consigne et méthodologie. */
 export function SujetsView({ week }: { week: number }) {
-  const [kind, setKind] = useState<Exercice["kind"]>("ee3");
+  const [kind, setKind] = useState<Exercice["kind"]>(initialKind);
   const groups = sujetsOf(kind);
   return (
     <div className="flex flex-col gap-4">

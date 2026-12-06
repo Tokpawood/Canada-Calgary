@@ -6,6 +6,8 @@ import { IconCheck, IconChevronLeft, IconChevronRight, IconExternal, IconInfo } 
 import { guideFor } from "@/lib/formationGuide";
 import type { DayPlan } from "@/lib/formation";
 import { exercicesFor } from "@/lib/sujets";
+import { ressourcesFor } from "@/lib/ressources";
+import { SUJETS_KIND_KEY } from "./SujetsView";
 import { ExerciceCard } from "./ExerciceCard";
 import { LangTag, fmtDay, minutesLabel } from "./shared";
 
@@ -39,6 +41,19 @@ export function TaskDrawer({
   const week = plan.week;
   // La méthodologie du sujet remplace la méthode générale de la tâche.
   const withSubject = exercicesFor(plan.date, item).length > 0;
+  // Ressources propres à l'exercice ; sinon celles du guide de la tâche.
+  const resources = ressourcesFor(plan.date, item) ?? guide?.resources ?? [];
+
+  /** Ouvre l'endroit de l'application indiqué par une ressource (onglet, type de sujet). */
+  function goTo(target: { tab: string; kind?: string }) {
+    try {
+      if (target.kind) sessionStorage.setItem(SUJETS_KIND_KEY, target.kind);
+    } catch {
+      /* stockage indisponible : l'onglet s'ouvre sur son type par défaut */
+    }
+    onClose();
+    window.location.assign(`#${target.tab}`);
+  }
 
   function validate() {
     toggle(item.key, !on);
@@ -177,12 +192,20 @@ export function TaskDrawer({
           </DrawerCard>
         )}
 
-        {guide?.resources && guide.resources.length > 0 && (
+        {resources.length > 0 && (
           <DrawerCard title="Ressources">
             <ul className="-mx-2 flex flex-col">
-              {guide.resources.map((r) => (
+              {resources.map((r) => (
                 <li key={r.name}>
-                  {r.url ? (
+                  {r.app ? (
+                    <button type="button" onClick={() => goTo(r.app!)} className="flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left hover:bg-surface-2">
+                      <IconChevronRight size={15} className="mt-0.5 shrink-0 text-signal" />
+                      <span className="min-w-0">
+                        <span className="block text-[13.5px] font-semibold">{r.name}</span>
+                        {r.note && <span className="block text-[12px] text-muted">{r.note}</span>}
+                      </span>
+                    </button>
+                  ) : r.url ? (
                     <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2.5 rounded-lg px-2 py-2 hover:bg-surface-2">
                       <IconExternal size={15} className="mt-0.5 shrink-0 text-muted" />
                       <span className="min-w-0">

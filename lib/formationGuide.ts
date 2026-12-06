@@ -7,6 +7,8 @@ export interface Resource {
   name: string;
   note?: string;
   url?: string;
+  /** Endroit de l'application : onglet de la formation (et type de sujet pour l'onglet Sujets). */
+  app?: { tab: string; kind?: string };
 }
 
 export interface Guide {
