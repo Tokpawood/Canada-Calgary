@@ -7,8 +7,9 @@ const MONTHS = ["2026-11", "2026-12", "2027-01", "2027-02", "2027-03"];
 const MILESTONES: Record<string, string> = {
   "2026-11-16": "Début du programme",
   "2026-12-14": "TCF phase 2 · intensif",
-  "2027-01-04": "Achat du pack Gold",
-  "2027-01-05": "Inscription au TCF",
+  "2027-01-04": "Inscription au TCF (4 et 5/01)",
+  "2027-01-05": "Achat du pack Gold",
+  "2027-02-03": "Session TCF · examens du 3 au 16/02",
   "2027-01-25": "TCF phase 3 · réserver l'IELTS",
   "2027-02-12": "Plus rien de nouveau (TCF)",
   [TCF_DATE]: "TCF Canada",

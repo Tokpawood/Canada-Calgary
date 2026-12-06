@@ -17,7 +17,7 @@ describe("ressources de chaque exercice", () => {
   it("séances de test, compréhension, révision et samedi", () => {
     expect(res("2026-12-15", "focus")[0]).toBe("Onglet TCF Canada · test du jour");
     expect(res("2027-01-18", "focus")).toContain("RFI · Le français facile");
-    expect(res("2027-01-18", "focus")[0]).toContain("Pack Gold"); // acheté le 04/01
+    expect(res("2027-01-18", "focus")[0]).toContain("Pack Gold"); // acheté le 05/01
     expect(res("2026-12-09", "rev")[0]).toBe("Onglet Exercices du jour");
     expect(res("2026-12-12", "matin")[0]).toBe("Onglet TCF Canada · test du jour");
   });

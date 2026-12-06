@@ -48,7 +48,7 @@ const RES_TCF: Array<[string, string, string | null, string]> = [
   ["Page TCF Canada et manuel du candidat", "Règles et déroulé des épreuves · semaine 1", "https://www.france-education-international.fr/test/tcf-canada", "Gratuit"],
   ["TV5Monde · Apprendre le français", "CO et CE, niveaux B2 et C1 · trajets, phase 1", "https://apprendre.tv5monde.com", "Gratuit"],
   ["RFI · Le français facile", "Compréhension orale de type TCF · trajets, phase 1", "https://francaisfacile.rfi.fr", "Gratuit"],
-  ["Pack Gold formation-tcfcanada.com", "44 séries de CE, 43 de CO, examens blancs · du 04/01 au 14/02", "https://formation-tcfcanada.com", "49,99 $ US"],
+  ["Pack Gold formation-tcfcanada.com", "44 séries de CE, 43 de CO, examens blancs · du 05/01 au 14/02", "https://formation-tcfcanada.com", "49,99 $ US"],
   ["Grammaire progressive du français, perfectionnement (CLE International)", "Grammaire C1-C2 de la semaine · dimanche", null, "Livre"],
   ["Manuel de préparation au TCF (CLE International ou PUG)", "Sujets et grilles d'expression · phase 2", null, "Livre"],
   ["Institut français", "Examen blanc en conditions réelles · semaine 12", null, "À vérifier sur place"],

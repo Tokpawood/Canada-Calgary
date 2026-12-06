@@ -356,14 +356,19 @@ export const GUIDES: Record<string, Guide> = {
 const JALONS: Record<string, Guide> = {
   "t8:e2": {
     title: "Achat du pack Gold",
-    why: "Le seul achat du programme : il donne les séries de CO et CE des semaines de compréhension (18/01 et 25/01).",
+    why: "Le seul achat du programme : il donne les séries de CO et CE des semaines de compréhension (18/01 et 25/01). Placé le 05/01, au lendemain de l'inscription.",
     steps: ["Acheter le pack Gold sur formation-tcfcanada.com (49,99 $ US).", "Tester l'accès sur le téléphone pour les trajets.", "Repérer les séries C1-C2 de CO et de CE pour les séances 1, 3 et 5."],
     resources: [R.packGold],
   },
   "t8:e0": {
     title: "Inscription au TCF Canada",
-    why: "S'inscrire pour l'examen du 15/02/2027.",
-    steps: ["Choisir le centre agréé et la session du 15/02.", "Préparer la pièce d'identité et le paiement.", "Conserver la convocation."],
+    why: "Les inscriptions de la session ne durent que deux jours, les 4 et 5 janvier, pour des examens du 3 au 16 février : s'inscrire dès l'ouverture, avant que les places partent.",
+    steps: [
+      "Le 04/01 dès l'ouverture : choisir le centre agréé et demander le 15/02 (le programme est calé sur cette date).",
+      "Si le 15/02 est pris, prendre la date la plus proche, entre le 12 et le 16/02 ; éviter le début de session (3 au 5/02), trop tôt pour finir la boucle.",
+      "Préparer la pièce d'identité et le paiement avant l'ouverture ; en cas d'échec le 04, réessayer le 05/01.",
+      "Conserver la convocation et noter la date retenue, pour caler les derniers jours de révision.",
+    ],
     resources: [R.feiTcfCanada],
   },
   "t11:e2": {

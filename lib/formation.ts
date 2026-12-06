@@ -1,6 +1,7 @@
 /**
  * Deux programmes à la suite :
- *  - TCF Canada du 16 novembre 2026 au 15 février 2027 (examen le 15/02) ;
+ *  - TCF Canada du 16 novembre 2026 au 15 février 2027 (session : inscriptions les 4 et 5 janvier, examens du 3 au
+ *    16 février ; date demandée : le 15/02) ;
  *  - IELTS General Training du 16 février au 27 mars 2027 (examen le 27/03).
  * Données des programmes et calcul du plan de chaque journée. Aucune entrée/sortie : tout est testable.
  */
@@ -12,7 +13,10 @@ export const FORMATION_TODAY_EVENT = "formation:today";
 
 export const PROGRAM_START = "2026-11-16";
 export const PROGRAM_END = "2027-03-27";
+/** Date demandée à l'inscription, dans la session du 3 au 16 février 2027. */
 export const TCF_DATE = "2027-02-15";
+/** Fenêtre d'examen de la session et jours d'inscription. */
+export const TCF_SESSION = { inscription: ["2027-01-04", "2027-01-05"], from: "2027-02-03", to: "2027-02-16" } as const;
 export const IELTS_DATE = "2027-03-27";
 /** Dernier jour où l'on apprend du nouveau avant le TCF Canada (ensuite : repos actif). */
 export const TCF_LAST_NEW = "2027-02-12";
@@ -144,7 +148,7 @@ export const TCF: Program = {
     focusWeek(7, "2026-12-28", "2027-01-03", "Ville, transports, logement", "Nominalisation et voix passive", "eo1", "Parler 2 minutes de soi avec aisance, sans réciter",
       [{ label: "Enregistrement de l'examen C2 du samedi", subject: "Expression orale, tâche 1" }]),
     focusWeek(8, "2027-01-04", "2027-01-10", "Consommation et économie", "Gérondif et participe présent", "eo2", "Dix à douze questions variées, sans silence",
-      [{ label: "Inscription au TCF Canada (le 05/01)", subject: "Examen du 15/02/2027" }, { label: "Enregistrement de l'examen C2 du samedi", subject: "Expression orale, tâche 2" }, { label: "Achat du pack Gold (49,99 $ US)", subject: "formation-tcfcanada.com · séries pour les semaines de compréhension" }]),
+      [{ label: "Inscription au TCF Canada (le 04/01, sinon le 05/01)", subject: "Session du 3 au 16/02 : demander le 15/02" }, { label: "Enregistrement de l'examen C2 du samedi", subject: "Expression orale, tâche 2" }, { label: "Achat du pack Gold (49,99 $ US)", subject: "formation-tcfcanada.com · séries pour les semaines de compréhension" }]),
     focusWeek(9, "2027-01-11", "2027-01-17", "Immigration et diversité", "Discours rapporté et concordance des temps", "eo3", "4 min 30 argumentées, avec concession et exemples",
       [{ label: "Enregistrement de l'examen C2 du samedi", subject: "Expression orale, tâche 3" }]),
     focusWeek(10, "2027-01-18", "2027-01-24", "Médias et information", "Mise en relief, négations complexes", "co", "549 ou plus en compréhension orale, en visant 600",
@@ -208,8 +212,8 @@ export const sendKey = (w: Pick<Week, "prog" | "n">, i: number) => `${w.prog ===
 
 /** Envois rattachés à un jour précis : cocher dans la journée ou dans la semaine revient au même. */
 const DATED_SENDS: Record<string, string> = {
-  "2027-01-04": "t8:e2", // achat du pack Gold
-  "2027-01-05": "t8:e0", // inscription au TCF
+  "2027-01-04": "t8:e0", // inscription au TCF, dès l'ouverture (inscriptions les 4 et 5/01)
+  "2027-01-05": "t8:e2", // achat du pack Gold
   "2027-01-25": "t11:e2", // réservation de l'IELTS
   "2027-02-09": "t13:e0", // EE tâche 3 le mardi
   "2027-03-23": "i6:e0", // Task 2 le mardi

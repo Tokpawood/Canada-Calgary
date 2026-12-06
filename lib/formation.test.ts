@@ -75,7 +75,8 @@ describe("programmes TCF puis IELTS", () => {
   });
 
   it("tâches datées partagées avec les envois", () => {
-    expect(dayPlan("2027-01-04")!.items[0].key).toBe("t8:e2"); // achat du pack Gold en janvier
+    expect(dayPlan("2027-01-04")!.items[0].key).toBe("t8:e0"); // inscription au TCF dès l'ouverture
+    expect(dayPlan("2027-01-05")!.items[0].key).toBe("t8:e2"); // achat du pack Gold le lendemain
     expect(dayPlan("2027-01-25")!.items[0].key).toBe("t11:e2");
     expect(dayPlan("2027-03-23")!.items[0].key).toBe("i6:e0");
     const keys = allKeys();

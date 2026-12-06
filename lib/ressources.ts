@@ -29,7 +29,7 @@ const MEMO = app("Onglet Aide-mémoire", "memo", "Carnet d'erreurs et boîte à 
 
 /** Ressources de l'activité de la semaine, hors kit. */
 function parCible(c: Cible, date: string): Resource[] {
-  const gold = date >= "2027-01-04" ? [W.packGold] : [];
+  const gold = date >= "2027-01-05" ? [W.packGold] : [];
   switch (c) {
     case "ee1":
       return [app("Kit C2 du message, en entier", "sujets", "Onglet Sujets · Écrit · tâche 1 : registres, connecteurs, 12 templates, pièges", "ee1"), W.fei, W.conjugueur, W.synonymes];
