@@ -836,6 +836,7 @@ export function QuizView({
     const poll = async (): Promise<{
       quiz: Quiz;
       bumped?: string[];
+      added?: ErrorEntry[];
     } | null> => {
       const deadline = Date.now() + 6 * 60_000;
       while (!settled && Date.now() < deadline) {
@@ -870,11 +871,12 @@ export function QuizView({
       const json = (await res.json().catch(() => ({}))) as {
         quiz?: Quiz;
         bumped?: string[];
+      added?: ErrorEntry[];
         error?: string;
       };
       if (!res.ok || !json.quiz)
         throw new Error(json.error ?? "La correction a échoué. Réessayez.");
-      return { quiz: json.quiz, bumped: json.bumped };
+      return { quiz: json.quiz, bumped: json.bumped, added: json.added };
     })();
     try {
       const polled = poll();
@@ -897,6 +899,7 @@ export function QuizView({
       setQuizzes((list) =>
         list.map((q) => (q.id === json.quiz.id ? json.quiz : q)),
       );
+      if (json.added?.length) setErrors((list) => [...json.added!, ...list]);
       if (json.bumped?.length) {
         const ids = new Set(json.bumped);
         setErrors((list) =>
@@ -1269,8 +1272,8 @@ export function QuizView({
           })}
         </div>
         <p className="border-t border-line bg-surface-2 px-5 py-2.5 text-[12.5px] text-muted sm:px-7">
-          Prochaine série demain. Les fautes du carnet ratées aujourd&apos;hui
-          reviendront en priorité.
+          Prochaine série demain. Chaque exercice raté est parti dans le carnet
+          d&apos;erreurs et reviendra en priorité.
         </p>
       </section>
 

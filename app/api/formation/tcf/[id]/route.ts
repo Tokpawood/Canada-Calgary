@@ -15,8 +15,10 @@ import {
   sectionTasks,
   type SectionProgress,
   type SectionResult,
+  exprErrors,
 } from "@/lib/tcf";
 import { gradeExpression } from "@/lib/tcfAI";
+import { logErrors } from "@/lib/errorLog";
 import { loadFullTest, loadTests } from "@/lib/tcfStore";
 
 // La correction des expressions par Claude peut prendre une à deux minutes.
@@ -130,6 +132,15 @@ export async function POST(request: NextRequest, { params }: Ctx) {
       ...((fresh?.progress as Record<string, SectionProgress>) ?? {}),
     };
     if (merged[String(si)]?.submitted_at) return reply();
+    // Les fautes de l'écrit et de l'oral partent directement dans le carnet d'erreurs.
+    if (result.grade) {
+      try {
+        const out = await logErrors(supabase, dossierId, exprErrors(result));
+        result = { ...result, carnet: { added: out.added.length, bumped: out.bumped.length } };
+      } catch (e) {
+        console.error("[tcf] carnet", e instanceof Error ? e.message : e);
+      }
+    }
     merged[String(si)] = {
       ...merged[String(si)],
       ...cur,

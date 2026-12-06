@@ -688,6 +688,14 @@ export interface SectionResult {
   nclc: number;
   questions?: QuestionResult[];
   grade?: ExprGrade;
+  /** Fautes déjà envoyées au carnet d'erreurs (ajoutées, déjà présentes remontées). */
+  carnet?: { added: number; bumped: number };
+}
+
+/** Fautes relevées par la correction d'une section d'expression, prêtes pour le carnet. */
+export function exprErrors(r: SectionResult): Array<{ skill: string; wrong: string; correct: string; rule: string }> {
+  const skill = r.epreuve === "eo" ? "Expression orale" : "Expression écrite";
+  return (r.grade?.tasks ?? []).flatMap((t) => t.erreurs.map((e) => ({ skill, wrong: e.wrong, correct: e.correct, rule: e.rule })));
 }
 export interface SectionProgress {
   started_at?: string;

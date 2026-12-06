@@ -3,13 +3,17 @@ import { errorResponse, requireOwner } from "@/lib/driveRoute";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { usageSink } from "@/lib/aiUsageStore";
 import { QuizAIError, gradeOpen } from "@/lib/quizAI";
+import { logErrors } from "@/lib/errorLog";
 import { CLOSED_KINDS, gradeClosed, mapQuizRow, scoreOf, type ItemResult, type QuizRow } from "@/lib/quiz";
 
 export const maxDuration = 300;
 
 type Ctx = { params: Promise<{ id: string }> };
 
-/** Corrige la série : réponses fermées sur place, réponses ouvertes par Claude ; les fautes refaites remontent dans le carnet. */
+/**
+ * Corrige la série : réponses fermées sur place, réponses ouvertes par Claude. Chaque exercice raté part au carnet :
+ * une faute du carnet refaite remonte, une nouvelle faute est ajoutée.
+ */
 export async function POST(request: NextRequest, { params }: Ctx) {
   try {
     const { id } = await params;
@@ -64,7 +68,24 @@ export async function POST(request: NextRequest, { params }: Ctx) {
         if (!upErr) bumped.push(e.id as string);
       }
     }
-    return NextResponse.json({ quiz: mapQuizRow(saved as QuizRow), bumped });
+    // Exercices ratés hors carnet : la réponse donnée devient une erreur, avec la correction et la règle.
+    let added: Awaited<ReturnType<typeof logErrors>>["added"] = [];
+    try {
+      const fresh = row.items.flatMap((it, i) => {
+        if (it.error_id || results[i].score >= 1) return [];
+        const given = answers[it.id].trim();
+        const wrong = given ? (it.kind === "qcm" || it.kind === "trou" ? `${it.prompt} → ${given}` : given) : `Sans réponse : ${it.prompt}`;
+        const correct = results[i].corrected || it.accepted[0] || "";
+        const rule = [it.topic, results[i].feedback || it.explanation].filter(Boolean).join(" : ");
+        return [{ skill: it.skill, wrong, correct, rule }];
+      });
+      const out = await logErrors(supabase, dossierId, fresh);
+      added = out.added;
+      bumped.push(...out.bumped);
+    } catch (e) {
+      console.error("[quiz] carnet", e instanceof Error ? e.message : e);
+    }
+    return NextResponse.json({ quiz: mapQuizRow(saved as QuizRow), bumped, added });
   } catch (e) {
     if (e instanceof QuizAIError) return NextResponse.json({ error: e.message }, { status: e.status });
     return errorResponse(e);

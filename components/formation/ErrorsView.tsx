@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { newId } from "@/lib/ids";
+import { mapErrorRow } from "@/lib/errorLog";
 import { ERROR_REPEAT_THRESHOLD, ERROR_SKILLS, type ErrorEntry, type Lang } from "@/lib/formation";
 import { ConfirmButton, EmptyState, Segmented } from "@/components/ui";
 import { IconAlert, IconCheck, IconCopy, IconPencil, IconPlus, IconSearch, IconTrash } from "@/components/icons";
@@ -47,6 +48,23 @@ export function ErrorsView({
   const [notice, setNotice] = useState<string | null>(null);
   const supabase = createClient();
   const formRef = useRef<HTMLFormElement>(null);
+
+  // Les corrections (exercices du jour, tests TCF) ajoutent des fautes côté serveur : relire le carnet à l'ouverture.
+  useEffect(() => {
+    let live = true;
+    void supabase
+      .from("training_error")
+      .select("*")
+      .eq("dossier_id", dossierId)
+      .order("created_at", { ascending: false })
+      .then(({ data, error: err }) => {
+        if (live && !err && data) setErrors(() => data.map((r) => mapErrorRow(r as Record<string, unknown>)));
+      });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dossierId]);
 
   // « Modifier » sur une erreur en bas de liste : le formulaire (en haut) revient à l'écran.
   useEffect(() => {

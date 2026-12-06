@@ -407,7 +407,12 @@ export function SectionResults({
           </section>
         );
       })}
-      {nErrors > 0 && (
+      {nErrors > 0 && r.carnet && (
+        <p className="text-[13px] font-semibold text-ok">
+          ✓ {nErrors > 1 ? `Les ${nErrors} erreurs sont parties` : "L'erreur est partie"} dans le carnet d&apos;erreurs.
+        </p>
+      )}
+      {nErrors > 0 && !r.carnet && (
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
