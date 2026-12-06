@@ -5,6 +5,8 @@
 import {
   ALL_WEEKS,
   DATED_SEND_KEYS,
+  TCF_DATE,
+  TCF_SESSION,
   addDays,
   dayPlan,
   programDays,
@@ -20,7 +22,17 @@ export interface CalEvent {
   minutes: number;
   title: string;
   description: string;
+  /** Dernier jour d'un événement sur plusieurs jours (toute la journée). */
+  until?: string;
+  /** Alertes du calendrier, en minutes avant le début. */
+  reminders?: number[];
 }
+
+/** Inscription au TCF : les places partent vite, l'événement est placé à la première heure avec des alertes. */
+export const INSCRIPTION_AT = 7 * 60;
+const INSCRIPTION_KEY = "t8:e0";
+/** La veille à 21 h, puis 15 minutes avant. */
+const INSCRIPTION_ALERTS = [INSCRIPTION_AT + 180, 15];
 
 export interface CalStep {
   id: string;
@@ -63,6 +75,31 @@ function formationDay(
       cursor.set(it.time, start + minutes);
     }
     const isDone = done.has(it.key);
+    if (iso === TCF_DATE && it.group === "examen")
+      return {
+        key: `f:${it.key}`,
+        date: iso,
+        start: null,
+        minutes: 0,
+        title: `${check(isDone)}TCF Canada · jour de l'examen`,
+        description: [it.detail, "Si la convocation donne une autre date, la signaler pour recaler le programme.", `${base}/formation?d=${iso}`].filter(Boolean).join("\n"),
+        reminders: isDone ? [] : [7 * 1440, 360],
+      };
+    if (it.key === INSCRIPTION_KEY)
+      return {
+        key: `f:${it.key}`,
+        date: iso,
+        start: INSCRIPTION_AT,
+        minutes: 60,
+        title: `${check(isDone)}TCF · S'inscrire à la première heure (1er jour des inscriptions)`,
+        description: [
+          "Les inscriptions ne durent que 2 jours (4 et 5/01) et les places partent vite.",
+          "Demander le 15/02 ; sinon une date entre le 12 et le 16/02 (session du 3 au 16/02).",
+          "Pièce d'identité et paiement prêts. Vérifier l'heure d'ouverture du centre et avancer l'alerte si besoin.",
+          `${base}/formation?d=${iso}`,
+        ].join("\n"),
+        reminders: isDone ? [] : INSCRIPTION_ALERTS,
+      };
     return {
       key: `f:${it.key}`,
       date: iso,
@@ -98,6 +135,31 @@ export function buildEvents(input: {
     const plan = dayPlan(d);
     if (plan) out.push(...formationDay(d, plan.items, done, base));
   }
+  // Session du TCF : 2e jour d'inscription (si le 1er a échoué), fenêtre d'examen, jour de l'examen.
+  const [ins1, ins2] = TCF_SESSION.inscription;
+  if (ins2 >= from) {
+    const inscrit = done.has(INSCRIPTION_KEY);
+    out.push({
+      key: "f:tcf-inscription-2",
+      date: ins2,
+      start: INSCRIPTION_AT,
+      minutes: 60,
+      title: inscrit ? "✓ TCF · Inscription faite le " + ins1.slice(8, 10) + "/01" : "TCF · Dernier jour d'inscription : s'inscrire à la première heure",
+      description: ["À faire seulement si l'inscription n'a pas abouti la veille.", `${base}/formation?d=${ins1}`].join("\n"),
+      reminders: inscrit ? [] : INSCRIPTION_ALERTS,
+    });
+  }
+  if (TCF_SESSION.to >= from)
+    out.push({
+      key: "f:tcf-session",
+      date: TCF_SESSION.from,
+      until: TCF_SESSION.to,
+      start: null,
+      minutes: 0,
+      title: "TCF Canada · session d'examens (3 au 16/02)",
+      description: `Date demandée : le ${TCF_DATE.slice(8, 10)}/02. Noter ici la date de la convocation.\n${base}/formation`,
+    });
+
   // Envois de la semaine sans date propre : au dernier jour de la semaine.
   for (const w of ALL_WEEKS) {
     if (w.to < from) continue;
@@ -157,9 +219,12 @@ export function googleBody(e: CalEvent) {
       e.start === null
         ? { date: addDays(e.date, 1) }
         : { dateTime: at(e.start + e.minutes), timeZone: tz },
+    ...(e.until && e.start === null ? { end: { date: addDays(e.until, 1) } } : {}),
     transparency: e.start === null ? "transparent" : "opaque",
-    // Les rappels viennent déjà de l'application.
-    reminders: { useDefault: false },
+    // Les rappels viennent de l'application, sauf les alertes des dates clés (inscription, examen).
+    reminders: e.reminders?.length
+      ? { useDefault: false, overrides: e.reminders.map((minutes) => ({ method: "popup", minutes })) }
+      : { useDefault: false },
   };
 }
 

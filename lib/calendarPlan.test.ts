@@ -54,3 +54,24 @@ describe("calendrier", () => {
     expect(d.forget).toEqual(["s:y"]);
   });
 });
+
+describe("session du TCF dans le calendrier", () => {
+  const ev = (today: string, done = new Set<string>()) => buildEvents({ today, done, steps: [], docs: [], base: "https://x" });
+  it("inscription à la première heure, avec alertes la veille et 15 min avant", () => {
+    const list = ev("2026-12-06");
+    const ins = list.find((e) => e.key === "f:t8:e0")!;
+    expect(ins).toMatchObject({ date: "2027-01-04", start: 420, reminders: [600, 15] });
+    expect(googleBody(ins)).toMatchObject({
+      start: { dateTime: "2027-01-04T07:00:00", timeZone: "Africa/Abidjan" },
+      reminders: { useDefault: false, overrides: [{ method: "popup", minutes: 600 }, { method: "popup", minutes: 15 }] },
+    });
+    expect(list.find((e) => e.key === "f:tcf-inscription-2")).toMatchObject({ date: "2027-01-05", start: 420 });
+    expect(googleBody(list.find((e) => e.key === "f:tcf-session")!)).toMatchObject({ start: { date: "2027-02-03" }, end: { date: "2027-02-17" } });
+    expect(list.find((e) => e.key === "f:2027-02-15:examen")!.reminders).toEqual([10080, 360]);
+  });
+  it("une fois inscrit, plus d'alerte", () => {
+    const list = ev("2026-12-06", new Set(["t8:e0"]));
+    expect(list.find((e) => e.key === "f:t8:e0")!.reminders).toEqual([]);
+    expect(list.find((e) => e.key === "f:tcf-inscription-2")!.title).toContain("✓");
+  });
+});
