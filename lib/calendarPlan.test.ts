@@ -26,7 +26,7 @@ describe("calendrier", () => {
     expect(of("f:2026-11-23:am")!.title.startsWith("✓ ")).toBe(true);
     expect(of("f:2026-11-23:t1")!.start).toBe(360);
     expect(of("f:2026-11-23:t2")!.start).toBe(390);
-    expect(of("f:2026-11-23:t3")!.start).toBe(450);
+    expect(of("f:2026-11-23:t3")).toBeUndefined(); // Anki retiré du programme
     expect(of("f:2026-11-28:matin")!.title).toContain("Examen blanc n° 1");
   });
 

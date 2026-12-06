@@ -17,6 +17,8 @@ export const IELTS_DATE = "2027-03-27";
 /** Dernier jour où l'on apprend du nouveau avant le TCF Canada (ensuite : repos actif). */
 export const TCF_LAST_NEW = "2027-02-12";
 
+import { KIT_SEANCE, kitPlanFor, kitTemplate } from "./kitT1";
+
 /**
  * Objectif unique de toute la préparation TCF Canada : cours, exercices du jour, tests, carnet et aide-mémoire
  * visent la même cible. NCLC 10 donne le maximum de points de langue à Entrée express ; l'entraînement vise C2
@@ -120,7 +122,7 @@ export const TCF: Program = {
   target: "NCLC 10 : 549 en compréhension, 16/20 en expression (entraînement : 600 et 18/20)",
   phases: [
     { prog: "tcf", n: 1, name: "Fondations", from: "2026-11-16", to: "2026-12-13", goal: "Diagnostic, structure des tâches, premières banques de phrases", change: "Ressources gratuites ; examens blancs les 28/11 et 05/12 ; dès le 07/12, une activité par semaine" },
-    { prog: "tcf", n: 2, name: "Intensif", from: "2026-12-14", to: "2027-01-24", goal: "16/20 en expression, 549 en compréhension", change: "Achat du pack Gold ; une activité par semaine (EE 1, 2, 3, EO 1, 2, 3, CO, CE), examen C2 de l'activité le samedi" },
+    { prog: "tcf", n: 2, name: "Intensif", from: "2026-12-14", to: "2027-01-24", goal: "16/20 en expression, 549 en compréhension", change: "Une activité par semaine (EE 1, 2, 3, EO 1, 2, 3, CO, CE), examen C2 de l'activité le samedi ; achat du pack Gold le 04/01" },
     { prog: "tcf", n: 3, name: "Simulation", from: "2027-01-25", to: "2027-02-15", goal: "18/20 en expression, 600 en compréhension", change: "Fin de la boucle, puis 2e tour ; rien de nouveau après le 12/02" },
   ],
   weeks: [
@@ -136,13 +138,13 @@ export const TCF: Program = {
     focusWeek(4, "2026-12-07", "2026-12-13", "Santé et alimentation", "Pronoms relatifs composés (dont, lequel, auquel)", "ee1", "Message de 60 à 120 mots sans faute, registre adapté au destinataire",
       [{ label: "Copie de l'examen C2 du samedi", subject: "Expression écrite, tâche 1" }]),
     focusWeek(5, "2026-12-14", "2026-12-20", "Éducation et formation", "Hypothèse : si + imparfait ou plus-que-parfait, conditionnel passé", "ee2", "Récit ou article de 120 à 150 mots, temps du passé sans faute",
-      [{ label: "Achat du pack Gold (49,99 $ US)", subject: "formation-tcfcanada.com" }, { label: "Copie de l'examen C2 du samedi", subject: "Expression écrite, tâche 2" }]),
+      [{ label: "Copie de l'examen C2 du samedi", subject: "Expression écrite, tâche 2" }]),
     focusWeek(6, "2026-12-21", "2026-12-27", "Famille et société", "Accords du participe passé", "ee3", "Synthèse neutre et opinion argumentée en 27 minutes",
       [{ label: "Copie de l'examen C2 du samedi", subject: "Expression écrite, tâche 3" }], "Semaine allégée (cérémonie et fêtes) : 3 séances suffisent.", 3),
     focusWeek(7, "2026-12-28", "2027-01-03", "Ville, transports, logement", "Nominalisation et voix passive", "eo1", "Parler 2 minutes de soi avec aisance, sans réciter",
       [{ label: "Enregistrement de l'examen C2 du samedi", subject: "Expression orale, tâche 1" }]),
     focusWeek(8, "2027-01-04", "2027-01-10", "Consommation et économie", "Gérondif et participe présent", "eo2", "Dix à douze questions variées, sans silence",
-      [{ label: "Inscription au TCF Canada (le 05/01)", subject: "Examen du 15/02/2027" }, { label: "Enregistrement de l'examen C2 du samedi", subject: "Expression orale, tâche 2" }]),
+      [{ label: "Inscription au TCF Canada (le 05/01)", subject: "Examen du 15/02/2027" }, { label: "Enregistrement de l'examen C2 du samedi", subject: "Expression orale, tâche 2" }, { label: "Achat du pack Gold (49,99 $ US)", subject: "formation-tcfcanada.com · séries pour les semaines de compréhension" }]),
     focusWeek(9, "2027-01-11", "2027-01-17", "Immigration et diversité", "Discours rapporté et concordance des temps", "eo3", "4 min 30 argumentées, avec concession et exemples",
       [{ label: "Enregistrement de l'examen C2 du samedi", subject: "Expression orale, tâche 3" }]),
     focusWeek(10, "2027-01-18", "2027-01-24", "Médias et information", "Mise en relief, négations complexes", "co", "549 ou plus en compréhension orale, en visant 600",
@@ -206,7 +208,7 @@ export const sendKey = (w: Pick<Week, "prog" | "n">, i: number) => `${w.prog ===
 
 /** Envois rattachés à un jour précis : cocher dans la journée ou dans la semaine revient au même. */
 const DATED_SENDS: Record<string, string> = {
-  "2026-12-14": "t5:e0", // achat du pack Gold
+  "2027-01-04": "t8:e2", // achat du pack Gold
   "2027-01-05": "t8:e0", // inscription au TCF
   "2027-01-25": "t11:e2", // réservation de l'IELTS
   "2027-02-09": "t13:e0", // EE tâche 3 le mardi
@@ -314,14 +316,35 @@ const SEANCES = {
 /** Séances faites avec le test de l'application (les autres ont un sujet de la banque ou une série). */
 export const isTestSeance = (n: number) => n === 2 || n === 4;
 
+/** Tour de la boucle pour cette activité : 0 au premier passage, 1 au second. */
+export const tourOf = (w: Week) => TCF.weeks.filter((x) => x.cible === w.cible && x.n < w.n).length;
+
+/** Révision de chaque jour : la série d'exercices préparée par Claude, puis le carnet. */
+const revision = (time: string): Slot => ({
+  id: "rev", time, minutes: 20, group: time === "21:00" ? "soir" : "weekend", lang: "tcf", topic: "carnet", tool: "exercices",
+  label: "Révision : exercices du jour, puis carnet d'erreurs",
+  detail: "10 exercices préparés par Claude à partir du carnet, de l'aide-mémoire, du cours et des tests",
+});
+
+const GROUP_ORDER: SlotGroup[] = ["jalon", "matin", "trajet", "midi", "soir", "weekend", "examen"];
+
 function focusWeekday(iso: string, w: Week, cible: Cible): Slot[] {
   const c = CIBLE[cible];
   const n = w.seances ?? 5;
   const s = weekday(iso);
   const slots: Slot[] = [];
-  if (s <= n) {
+  if (s <= n && cible === "ee1") {
+    // Tâche 1 : le kit C2 donne un template et un sujet par séance (1er tour amical, 2e tour formel).
+    const p = kitPlanFor(tourOf(w), s);
+    const t = kitTemplate(p.template);
+    slots.push({
+      id: "focus", time: c.time, minutes: 30, group: c.group, lang: "tcf", topic: c.topic, seance: s,
+      label: `Séance ${s}/${n} · ${c.label} : ${p.label.toLowerCase()}`,
+      detail: `Kit C2${t ? `, template n° ${t.n} « ${t.titre} »` : ""} · ${KIT_SEANCE}`,
+    });
+  } else if (s <= n) {
     const test = isTestSeance(s);
-    const res = c.task || test ? "" : iso >= "2026-12-14" ? " · séries du pack Gold" : " · TV5Monde ou RFI";
+    const res = c.task || test ? "" : iso >= "2027-01-04" ? " · séries du pack Gold" : " · TV5Monde ou RFI";
     slots.push({
       id: "focus", time: c.time, minutes: 45, group: c.group, lang: "tcf", topic: c.topic, seance: s,
       label: `Séance ${s}/${n} · ${c.label}`, detail: SEANCES[c.task ? "tache" : "compr"][s - 1] + res,
@@ -330,10 +353,10 @@ function focusWeekday(iso: string, w: Week, cible: Cible): Slot[] {
   }
   slots.push(
     { id: "t2", time: "Trajets", minutes: 30, group: "trajet", lang: "tcf", topic: "fr-podcast", label: "Podcast français de niveau C1-C2", optional: true },
-    { id: "t3", time: "Trajets", minutes: 15, group: "trajet", lang: "tcf", topic: "anki", label: `Anki : mots du thème « ${w.theme} »`, optional: true },
     { id: "en", time: "Trajet retour", minutes: 15, group: "trajet", lang: "ielts", topic: "en-maintien", label: "Maintien de l'anglais", detail: "BBC 6 Minute English ou BBC Global News Podcast", optional: true },
+    revision("21:00"),
   );
-  return slots;
+  return slots.sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
 }
 
 function tcfWeekday(iso: string, w: Week): Slot[] {
@@ -356,9 +379,8 @@ function tcfWeekdayBase(iso: string, w: Week): Slot[] {
   const oral = d === 2 ? "tâche 2" : d === 4 ? "tâche 1" : "tâche 3";
   return [
     { id: "am", time: "05:15", minutes: 45, group: "matin", lang: "tcf", topic: d === 4 ? "tcf-grammaire" : d === 2 ? "tcf-ee12" : "tcf-ee3", label: d === 4 ? "Grammaire et réécriture d'une copie corrigée" : `Expression écrite chronométrée : ${writing}`, detail: d === 4 ? w.grammar : undefined },
-    { id: "t1", time: "Trajet aller", minutes: 30, group: "trajet", lang: "tcf", topic: "tcf-co", label: "Compréhension orale", detail: iso >= "2026-12-14" ? "Séries du pack Gold" : "Exercices TCF sur téléphone (RFI, TV5Monde)" },
+    { id: "t1", time: "Trajet aller", minutes: 30, group: "trajet", lang: "tcf", topic: "tcf-co", label: "Compréhension orale", detail: iso >= "2027-01-04" ? "Séries du pack Gold" : "Exercices TCF sur téléphone (RFI, TV5Monde)" },
     { id: "t2", time: "Trajet aller", minutes: 60, group: "trajet", lang: "tcf", topic: "fr-podcast", label: "Podcast français de niveau C1-C2" },
-    { id: "t3", time: "Trajet aller", minutes: 20, group: "trajet", lang: "tcf", topic: "anki", label: `Anki : 20 mots du thème « ${w.theme} »` },
     { id: "midi", time: "Pause déjeuner", minutes: 20, group: "midi", lang: "tcf", topic: "tcf-ce", label: "Compréhension écrite : un texte et ses questions, chronométré" },
     { id: "t4", time: "Trajet retour", minutes: 75, group: "trajet", lang: "tcf", topic: "fr-podcast", label: "Podcast français et relecture mentale du carnet d'erreurs" },
     { id: "en", time: "Trajet retour", minutes: 15, group: "trajet", lang: "ielts", topic: "en-maintien", label: "Maintien de l'anglais", detail: "BBC 6 Minute English ou BBC Global News Podcast" },
@@ -375,7 +397,6 @@ function ieltsWeekday(iso: string, w: Week): Slot[] {
     { id: "am", time: "05:15", minutes: 45, group: "matin", lang: "ielts", topic: d === 2 || d === 4 ? "ielts-task1" : "ielts-task2", label: writing },
     { id: "t1", time: "Trajet aller", minutes: 30, group: "trajet", lang: "ielts", topic: "ielts-listening", label: "Listening : une section d'un test officiel" },
     { id: "t2", time: "Trajet aller", minutes: 60, group: "trajet", lang: "ielts", topic: "en-podcast", label: "Podcast anglais" },
-    { id: "t3", time: "Trajet aller", minutes: 20, group: "trajet", lang: "ielts", topic: "anki", label: `Anki : 20 collocations du thème « ${w.theme} »` },
     { id: "midi", time: "Pause déjeuner", minutes: 20, group: "midi", lang: "ielts", topic: "ielts-reading", label: "Reading : un passage et ses questions, chronométré" },
     { id: "t4", time: "Trajet retour", minutes: 90, group: "trajet", lang: "ielts", topic: "en-podcast", label: "Podcast anglais, idées notées pour la Task 2" },
     { id: "pm", time: "20:30", minutes: 45, group: "soir", lang: "ielts", topic: "ielts-speaking", label: speaking, detail: "S'enregistrer, transcrire, corriger" },
@@ -387,7 +408,6 @@ function ieltsWeekday(iso: string, w: Week): Slot[] {
 const IELTS_FINISH: Record<string, Slot[]> = {
   "2027-03-22": [
     { id: "t2", time: "Trajets", minutes: 60, group: "trajet", topic: "en-podcast", lang: "ielts", label: "Podcast anglais" },
-    { id: "t3", time: "Trajet aller", minutes: 20, group: "trajet", topic: "anki", lang: "ielts", label: "Anki : révision des collocations" },
     { id: "fin", time: "21:00", minutes: 30, group: "soir", topic: "carnet", lang: "ielts", label: "Relecture du carnet d'erreurs" },
   ],
   "2027-03-23": [
@@ -461,7 +481,8 @@ export function dayPlan(iso: string): DayPlan | null {
           key: k("matin"), time: "08:00", minutes: c.samedi, label: week.saturday?.label ?? c.label, lang: "tcf", group: "weekend", topic: "tcf-samedi", tool: "tcf", epreuve: c.epreuve,
           detail: `Dans l'onglet TCF Canada : ${c.task ? "sujet plus exigeant, corrigé avec la grille du niveau C2" : "série complète de questions B2 à C2"}`,
         },
-        { key: k("correction"), time: "11:00", minutes: 45, label: "Correction et carnet d'erreurs", lang: "tcf", group: "weekend", topic: "correction" },
+        { key: k("correction"), time: "11:00", minutes: 45, label: "Correction de l'examen", lang: "tcf", group: "weekend", topic: "correction" },
+        withKeys([revision("17:00")])[0],
       ],
       tip: "Un examen sur la seule activité de la semaine, au niveau C2 : il mesure ce que les séances ont apporté.",
     };
@@ -490,7 +511,7 @@ export function dayPlan(iso: string): DayPlan | null {
         ...dated,
         { key: k("grammaire"), time: "15:00", minutes: 45, label: `Grammaire de la semaine : ${week.grammar}`, lang: "tcf", group: "weekend", topic: "tcf-grammaire", optional: true },
         { key: k("shadowing"), time: "16:00", minutes: 30, label: "Shadowing en français : répéter à voix haute un extrait audio", lang: "tcf", group: "weekend", topic: "shadowing", optional: true },
-        { key: k("carnet"), time: "Après-midi", minutes: 15, label: "Relire le carnet d'erreurs", detail: "Une erreur revenue 3 fois devient un exercice ciblé", lang: "tcf", group: "weekend", topic: "carnet" },
+        withKeys([revision("17:00")])[0],
         { key: k("bilan"), time: "20:00", minutes: null, label: "Envoyer le bilan de la semaine à Claude (séances, copies, score du samedi)", lang: null, group: "weekend", topic: "bilan" },
       ],
       tip: "Les séances non faites de la semaine apparaissent en haut : c'est le jour pour les rattraper.",

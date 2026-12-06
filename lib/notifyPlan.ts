@@ -17,7 +17,7 @@ export interface MomentDef {
 export const MOMENTS: MomentDef[] = [
   { id: "resume", label: "Programme du jour", time: "05:00", hint: "Résumé des tâches et des étapes du parcours" },
   { id: "matin", label: "Séance du matin", time: "05:15", hint: "Expression écrite ou Writing" },
-  { id: "aller", label: "Trajet aller", time: "06:00", hint: "Écoute, podcast, Anki" },
+  { id: "aller", label: "Trajet aller", time: "06:00", hint: "Écoute, podcast" },
   { id: "midi", label: "Pause déjeuner", time: "12:30", hint: "Compréhension écrite ou Reading" },
   { id: "retour", label: "Trajet retour", time: "17:30", hint: "Podcast et anglais" },
   { id: "jour", label: "Week-end : matinée", time: "07:00", hint: "Examens blancs, jalons, jours sans horaire" },

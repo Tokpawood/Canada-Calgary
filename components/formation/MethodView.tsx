@@ -48,11 +48,10 @@ const RES_TCF: Array<[string, string, string | null, string]> = [
   ["Page TCF Canada et manuel du candidat", "Règles et déroulé des épreuves · semaine 1", "https://www.france-education-international.fr/test/tcf-canada", "Gratuit"],
   ["TV5Monde · Apprendre le français", "CO et CE, niveaux B2 et C1 · trajets, phase 1", "https://apprendre.tv5monde.com", "Gratuit"],
   ["RFI · Le français facile", "Compréhension orale de type TCF · trajets, phase 1", "https://francaisfacile.rfi.fr", "Gratuit"],
-  ["Pack Gold formation-tcfcanada.com", "44 séries de CE, 43 de CO, examens blancs · du 14/12 au 14/02", "https://formation-tcfcanada.com", "49,99 $ US"],
+  ["Pack Gold formation-tcfcanada.com", "44 séries de CE, 43 de CO, examens blancs · du 04/01 au 14/02", "https://formation-tcfcanada.com", "49,99 $ US"],
   ["Grammaire progressive du français, perfectionnement (CLE International)", "Grammaire C1-C2 de la semaine · dimanche", null, "Livre"],
   ["Manuel de préparation au TCF (CLE International ou PUG)", "Sujets et grilles d'expression · phase 2", null, "Livre"],
   ["Institut français", "Examen blanc en conditions réelles · semaine 12", null, "À vérifier sur place"],
-  ["Anki ou AnkiWeb", "Vocabulaire par thème, 20 mots par jour · trajet aller", "https://ankiweb.net", "Gratuit (Android, web)"],
 ];
 
 const LISTEN_FR: Array<[string, string, string]> = [
@@ -70,7 +69,6 @@ const RES_IELTS: Array<[string, string, string | null, string]> = [
   ["British Council · IELTS Ready", "Tests d'entraînement en ligne · toutes les semaines", "https://takeielts.britishcouncil.org", "Gratuit (base)"],
   ["Cambridge IELTS General Training", "Examens blancs complets · samedis", null, "Livre"],
   ["IELTS Liz", "Méthode par épreuve, lettres et essais · semaines 1 à 4", "https://ieltsliz.com", "Gratuit"],
-  ["Anki ou AnkiWeb", "Vocabulaire et collocations · trajets", "https://ankiweb.net", "Gratuit (Android, web)"],
 ];
 
 const LISTEN_EN: Array<[string, string, string]> = [
@@ -243,7 +241,7 @@ export function MethodView() {
           <li>Recopier chaque erreur corrigée dans le carnet d&apos;erreurs (phrase fautive, phrase corrigée, règle).</li>
           <li>Relire le carnet chaque dimanche ; une erreur qui revient 3 fois devient un exercice ciblé.</li>
           <li>Une semaine chargée ne s&apos;annule pas : envoyer au moins la tâche 3 écrite.</li>
-          <li>Écoute : un extrait de 3 minutes écouté 3 fois (sens global, détails, 5 expressions pour Anki).</li>
+          <li>Écoute : un extrait de 3 minutes écouté 3 fois (sens global, détails, 5 expressions pour le carnet).</li>
           <li>Jusqu&apos;au 15/02, l&apos;anglais se limite à 15 minutes d&apos;écoute par jour ; puis 30 minutes de shadowing par semaine.</li>
         </ul>
         <p className="mt-3 font-semibold">Ce qu&apos;on envoie à Claude</p>

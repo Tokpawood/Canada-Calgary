@@ -326,7 +326,7 @@ export const GUIDES: Record<string, Guide> = {
   "en-podcast": {
     title: "Écoute en anglais",
     why: "Habituer l'oreille à l'accent britannique et noter des idées pour la Task 2 et la Part 3.",
-    steps: ["Écouter un épisode en notant 2 ou 3 idées réutilisables dans un essai.", "Ajouter 5 expressions dans Anki."],
+    steps: ["Écouter un épisode en notant 2 ou 3 idées réutilisables dans un essai.", "Noter 5 expressions dans le carnet."],
     resources: [R.bbcNews, R.ted, R.radio4],
   },
   "ielts-blanc": {
@@ -352,10 +352,10 @@ export const GUIDES: Record<string, Guide> = {
 };
 
 const JALONS: Record<string, Guide> = {
-  "t5:e0": {
+  "t8:e2": {
     title: "Achat du pack Gold",
-    why: "Le seul achat du programme : il donne les séries de CO et CE et les examens blancs de la phase 2.",
-    steps: ["Acheter le pack Gold sur formation-tcfcanada.com (49,99 $ US).", "Tester l'accès sur le téléphone pour les trajets.", "Planifier l'examen blanc du samedi."],
+    why: "Le seul achat du programme : il donne les séries de CO et CE des semaines de compréhension (18/01 et 25/01).",
+    steps: ["Acheter le pack Gold sur formation-tcfcanada.com (49,99 $ US).", "Tester l'accès sur le téléphone pour les trajets.", "Repérer les séries C1-C2 de CO et de CE pour les séances 1, 3 et 5."],
     resources: [R.packGold],
   },
   "t8:e0": {

@@ -2,12 +2,13 @@
  * Sujets d'entraînement au format du TCF Canada : celui de chaque tâche du jour et la banque de l'onglet Sujets,
  * avec consigne et méthodologie. Sujets originaux (lib/sujetsData.ts), aucun appel à Claude.
  */
-import { TCF, dayPlan, weekOf, weekday, type DayItem } from "./formation";
+import { TCF, dayPlan, tourOf, weekOf, weekday, type DayItem } from "./formation";
+import { kitPlanFor } from "./kitT1";
 import { EO1_QUESTIONS, SUJETS, type SujetT3 } from "./sujetsData";
 import { SUITE } from "./sujetsSuite";
 
 export type Exercice =
-  | { kind: "ee1" | "ee2" | "eo2" | "eo3"; titre: string; temps: string; consigne: string }
+  | { kind: "ee1" | "ee2" | "eo2" | "eo3"; titre: string; temps: string; consigne: string; /** Template du kit C2 (tâche 1). */ kit?: number | null }
   | { kind: "ee3"; titre: string; temps: string; sujet: SujetT3 }
   | { kind: "eo1"; titre: string; temps: string; questions: string[] }
   | { kind: "gram"; titre: string; temps: string; items: Array<[string, string]> };
@@ -24,7 +25,7 @@ export const KINDS: Array<{ kind: Exercice["kind"]; label: string }> = [
 
 /** Consignes au format du TCF Canada. */
 export const CONSIGNES: Record<Exercice["kind"], string[]> = {
-  ee1: ["Rédigez un message de 60 à 120 mots, adapté au destinataire.", "Décrivez, racontez ou expliquez : répondez à tous les points demandés.", "Temps conseillé : 12 minutes sur les 60 de l'épreuve."],
+  ee1: ["Rédigez un message de 60 à 120 mots (visez 90 à 120), adapté au destinataire.", "Décrivez, racontez ou expliquez : répondez à tous les points demandés.", "Temps conseillé : 12 minutes sur les 60 de l'épreuve."],
   ee2: ["Rédigez un article, un courrier ou une note de 120 à 150 mots pour plusieurs destinataires.", "Faites le compte rendu d'une expérience ou racontez, avec des commentaires, des opinions ou des arguments.", "Temps conseillé : 18 minutes."],
   ee3: [
     "Lisez les deux documents : ils présentent deux points de vue opposés.",
@@ -41,12 +42,12 @@ export const CONSIGNES: Record<Exercice["kind"], string[]> = {
 export const METHODES: Record<Exercice["kind"], { etapes: string[]; modele?: string }> = {
   ee1: {
     etapes: [
-      "1 min : repérez le destinataire (tu ou vous), le but, et soulignez chaque information demandée.",
-      "2 min : notez un mot par information, dans l'ordre de l'énoncé.",
-      "7 min : une salutation, une phrase pour dire pourquoi vous écrivez, une phrase par information, une formule finale.",
-      "2 min : relisez « a / à », les accords et les pluriels, puis comptez les mots.",
+      "10 s : lisez le destinataire et le but, choisissez le type de message (aiguillage du kit) et le registre ; on n'en change plus.",
+      "10 min avant d'écrire, à l'entraînement : revoyez le template à voix haute, puis de mémoire.",
+      "12 min : une phrase par élément demandé, une raison pour chaque demande, un plan B ou une échéance (anticipation).",
+      "8 min de relecture dans l'ordre : consigne, registre (tu ou vous, appel et formule finale assortis), accords, accents et majuscules, mots oubliés ou doublés.",
     ],
-    modele: "Bonjour [prénom],\nJe t'écris pour [raison]. [Une phrase par information demandée.] Pourrais-tu me répondre avant [date] ?\nBien à toi, [prénom]",
+    modele: "Amical : Salut [prénom], J'espère que tu vas bien et que [allusion] ! … Dis-moi d'ici [jour] si tu es partant, que je puisse [réserver]. Au plaisir de t'y voir, [Prénom]\nFormel : Madame, Monsieur, Je me permets de vous écrire afin de… Je vous saurais gré de bien vouloir… avant le [date]. Dans l'attente de votre retour, je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.",
   },
   ee2: {
     etapes: [
@@ -143,6 +144,10 @@ export function exercicesFor(date: string, item: Pick<DayItem, "topic" | "lang" 
   // Semaine par activité : les séances 1, 3 et 5 prennent chacune un sujet différent de la banque.
   if (week.cible && item.seance) {
     if (week.cible === "co" || week.cible === "ce") return [];
+    if (week.cible === "ee1") {
+      const p = kitPlanFor(tourOf(week), item.seance);
+      return [{ kind: "ee1", titre: `Expression écrite · tâche 1 · ${p.label}`, consigne: p.sujet, temps: "90 à 120 mots · 12 min", kit: p.template }];
+    }
     const list = depuis(week.cible, week.n);
     return [list[Math.floor((item.seance - 1) / 2) % list.length]];
   }

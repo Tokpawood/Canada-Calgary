@@ -44,9 +44,12 @@ describe("programmes TCF puis IELTS", () => {
     const order = TCF.weeks.slice(3, 12).map((w) => w.cible);
     expect(order).toEqual(["ee1", "ee2", "ee3", "eo1", "eo2", "eo3", "co", "ce", "ee1"]);
     const lundi = dayPlan("2026-12-07")!;
-    expect(lundi.items[0]).toMatchObject({ key: "2026-12-07:focus", seance: 1, label: "Séance 1/5 · Expression écrite, tâche 1" });
-    expect(lundi.items.slice(1).every((i) => i.optional)).toBe(true);
-    expect(dayPlan("2026-12-08")!.items[0].tool).toBe("tcf");
+    expect(lundi.items[0]).toMatchObject({ key: "2026-12-07:focus", seance: 1, label: "Séance 1/5 · Expression écrite, tâche 1 : remercier" });
+    expect(lundi.items.filter((i) => !i.optional).map((i) => i.key)).toEqual(["2026-12-07:focus", "2026-12-07:rev"]);
+    expect(lundi.items.some((i) => i.topic === "anki")).toBe(false);
+    expect(dayPlan("2026-12-15")!.items[0].tool).toBe("tcf"); // séance 2 : test de l'application
+    expect(dayPlan("2027-02-01")!.items[0].label).toContain("demander des informations"); // 2e tour : formel
+    for (const d of ["2026-12-12", "2026-12-13", "2027-01-20"]) expect(dayPlan(d)!.items.some((i) => i.key === `${d}:rev` && i.tool === "exercices")).toBe(true);
     expect(dayPlan("2026-12-24")!.items.some((i) => i.seance)).toBe(false); // semaine allégée : 3 séances
     expect(weekKeys(TCF.weeks[3]).some((k) => k.endsWith(":t2"))).toBe(false); // le facultatif ne compte pas
   });
@@ -55,6 +58,7 @@ describe("programmes TCF puis IELTS", () => {
     expect(keysUntil("2026-12-09").some((k) => k === "2026-12-07:focus")).toBe(false);
     expect(keysUntil("2026-12-13")).toContain("2026-12-07:focus");
     const done = new Set(["2026-12-08:focus", "2026-12-09:focus"]); // deux séances faites le mardi et le mercredi
+    ["07", "08", "09"].forEach((j) => done.add(`2026-12-${j}:rev`)); // la révision de chaque jour
     expect(seancesDone(TCF.weeks[3], done)).toBe(2);
     expect(streak("2026-12-09", done)).toBe(2); // deux séances : lundi et mardi couverts
     done.add("2026-12-11:focus"); // une troisième, faite en avance
@@ -71,12 +75,12 @@ describe("programmes TCF puis IELTS", () => {
   });
 
   it("tâches datées partagées avec les envois", () => {
-    expect(dayPlan("2026-12-14")!.items[0].key).toBe("t5:e0");
+    expect(dayPlan("2027-01-04")!.items[0].key).toBe("t8:e2"); // achat du pack Gold en janvier
     expect(dayPlan("2027-01-25")!.items[0].key).toBe("t11:e2");
     expect(dayPlan("2027-03-23")!.items[0].key).toBe("i6:e0");
     const keys = allKeys();
     expect(new Set(keys).size).toBe(keys.length);
-    expect(weekKeys(TCF.weeks[4]).filter((k) => k === "t5:e0")).toHaveLength(1);
+    expect(weekKeys(TCF.weeks[7]).filter((k) => k === "t8:e2")).toHaveLength(1);
   });
 
   it("série de jours complets", () => {

@@ -3,6 +3,8 @@
 import { DrawerCard } from "@/components/DrawerParts";
 import { CONSIGNES, METHODES, exercicesFor, type Exercice } from "@/lib/sujets";
 import type { DayItem } from "@/lib/formation";
+import { kitTemplate } from "@/lib/kitT1";
+import { TemplateText } from "./KitT1View";
 
 export function Consigne({ kind }: { kind: Exercice["kind"] }) {
   return (
@@ -77,7 +79,20 @@ export function Sujet({ e }: { e: Exercice }) {
         ))}
       </div>
     );
-  return <p className="text-[14.5px] leading-relaxed">{e.consigne}</p>;
+  const t = e.kind === "ee1" ? kitTemplate(e.kit ?? null) : null;
+  return (
+    <div className="flex flex-col gap-2.5">
+      <p className="text-[14.5px] leading-relaxed">{e.consigne}</p>
+      {t && (
+        <div>
+          <p className="mb-1.5 text-[13px] font-bold">
+            Template du kit C2 : {t.n}. {t.titre} <span className="font-normal text-muted">· {t.registre}</span>
+          </p>
+          <TemplateText t={t} />
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** Dans le tiroir d'une tâche : un sujet par tâche de l'épreuve, sa consigne et sa méthodologie. */

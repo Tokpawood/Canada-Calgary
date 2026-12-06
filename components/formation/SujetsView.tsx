@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { KINDS, intitule, sujetsOf, type Exercice } from "@/lib/sujets";
 import { Consigne, Methode, Sujet } from "./ExerciceCard";
+import { KitT1View } from "./KitT1View";
 
 /** Banque de sujets : une épreuve à la fois, classée par thème, avec consigne et méthodologie. */
 export function SujetsView({ week }: { week: number }) {
@@ -27,6 +28,8 @@ export function SujetsView({ week }: { week: number }) {
           </div>
         </details>
       </section>
+
+      {kind === "ee1" && <KitT1View />}
 
       {groups.map((g) => (
         <section key={`${kind}-${g.n}`} className="card px-4 py-4 sm:px-5">
