@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { IELTS, TCF, addDays, allKeys, dayPlan, levels, overallLevel, programDays, programOf, streak, weekKeys, weekday } from "./formation";
+import { IELTS, TCF, addDays, allKeys, dayPlan, keysUntil, levels, overallLevel, programDays, programOf, seancesDone, streak, weekKeys, weekday } from "./formation";
 
 describe("programmes TCF puis IELTS", () => {
   it("13 semaines TCF contiguës du lundi au dimanche", () => {
@@ -35,10 +35,30 @@ describe("programmes TCF puis IELTS", () => {
   });
 
   it("examens blancs : samedis prévus par les deux programmes", () => {
-    for (const d of ["2026-11-28", "2026-12-05", "2026-12-12", "2026-12-19", "2026-12-26", "2027-01-02", "2027-01-09", "2027-01-23", "2027-01-16", "2027-01-30", "2027-02-06", "2027-03-06", "2027-03-20"]) {
-      expect(dayPlan(d)!.items[0].label).toContain("Examen blanc");
-    }
-    expect(dayPlan("2027-02-06")!.items[0].label).toContain("n° 11");
+    for (const d of ["2026-11-28", "2026-12-05", "2027-03-06", "2027-03-20"]) expect(dayPlan(d)!.items[0].label).toContain("Examen blanc");
+    for (const d of ["2026-12-12", "2026-12-19", "2026-12-26", "2027-01-02", "2027-01-09", "2027-01-16", "2027-01-23", "2027-01-30", "2027-02-06"])
+      expect(dayPlan(d)!.items.find((i) => i.key === `${d}:matin`)!.label).toContain("Examen TCF niveau C2");
+  });
+
+  it("une activité par semaine dès le 07/12 : EE 1, 2, 3, EO 1, 2, 3, CO, CE, puis on reprend", () => {
+    const order = TCF.weeks.slice(3, 12).map((w) => w.cible);
+    expect(order).toEqual(["ee1", "ee2", "ee3", "eo1", "eo2", "eo3", "co", "ce", "ee1"]);
+    const lundi = dayPlan("2026-12-07")!;
+    expect(lundi.items[0]).toMatchObject({ key: "2026-12-07:focus", seance: 1, label: "Séance 1/5 · Expression écrite, tâche 1" });
+    expect(lundi.items.slice(1).every((i) => i.optional)).toBe(true);
+    expect(dayPlan("2026-12-08")!.items[0].tool).toBe("tcf");
+    expect(dayPlan("2026-12-24")!.items.some((i) => i.seance)).toBe(false); // semaine allégée : 3 séances
+    expect(weekKeys(TCF.weeks[3]).some((k) => k.endsWith(":t2"))).toBe(false); // le facultatif ne compte pas
+  });
+
+  it("séances libres dans la semaine : pas de retard avant dimanche, rattrapage compté", () => {
+    expect(keysUntil("2026-12-09").some((k) => k === "2026-12-07:focus")).toBe(false);
+    expect(keysUntil("2026-12-13")).toContain("2026-12-07:focus");
+    const done = new Set(["2026-12-08:focus", "2026-12-09:focus"]); // deux séances faites le mardi et le mercredi
+    expect(seancesDone(TCF.weeks[3], done)).toBe(2);
+    expect(streak("2026-12-09", done)).toBe(2); // deux séances : lundi et mardi couverts
+    done.add("2026-12-11:focus"); // une troisième, faite en avance
+    expect(streak("2026-12-09", done)).toBe(3);
   });
 
   it("jours d'examen et repos", () => {

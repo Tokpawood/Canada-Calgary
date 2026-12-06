@@ -5,6 +5,9 @@ import {
   PROGRAM_START,
   addDays,
   dayPlan,
+  requiredItems,
+  seanceKeys,
+  seancesDone,
   sendKey,
   type DayItem,
   type Week,
@@ -57,15 +60,27 @@ export function DayView({
 }) {
   const plan = dayPlan(date);
   if (!plan) return null;
-  const total = plan.items.length;
-  const count = plan.items.filter((i) => done.has(i.key)).length;
-  const minutes = plan.items.reduce((s, i) => s + (i.minutes ?? 0), 0);
+  const req = requiredItems(plan);
+  const total = req.length;
+  const count = req.filter((i) => done.has(i.key)).length;
+  const minutes = req.reduce((s, i) => s + (i.minutes ?? 0), 0);
+  // Séances de la semaine non faites les jours précédents : elles se rattrapent n'importe quel jour.
+  const catchUp: DayItem[] = [];
+  if (plan.week?.cible)
+    for (let d = plan.week.from; d < date; d = addDays(d, 1))
+      dayPlan(d)?.items.forEach((i) => i.seance && !done.has(i.key) && catchUp.push(i));
+  const drawerPlan = catchUp.length ? { ...plan, items: [...catchUp, ...plan.items] } : plan;
   const isToday = date === today;
   const past = date < today;
 
   const groups: Array<[DayItem["group"], DayItem[]]> = [];
+  if (catchUp.length) groups.push(["jalon", catchUp]);
   for (const it of plan.items) {
     const last = groups[groups.length - 1];
+    if (catchUp.length && groups.length === 1) {
+      groups.push([it.group, [it]]);
+      continue;
+    }
     if (last && last[0] === it.group) last[1].push(it);
     else groups.push([it.group, [it]]);
   }
@@ -143,7 +158,11 @@ export function DayView({
         <div className="stagger flex flex-col pb-2">
           {groups.map(([g, items], gi) => (
             <div key={`${g}-${gi}`} className="px-2 pt-3 sm:px-3">
-              <p className="eyebrow px-2 pb-1">{GROUP_LABEL[g]}</p>
+              <p className="eyebrow px-2 pb-1">
+                {catchUp.length && gi === 0
+                  ? "Séances à rattraper cette semaine"
+                  : GROUP_LABEL[g]}
+              </p>
               <ul>
                 {items.map((it) => {
                   const on = done.has(it.key);
@@ -173,6 +192,11 @@ export function DayView({
                             >
                               {it.label}
                             </span>
+                            {it.optional && (
+                              <span className="mt-0.5 inline-block rounded-full bg-surface-2 px-2 py-px text-[11px] font-semibold text-muted">
+                                Facultatif
+                              </span>
+                            )}
                             {it.detail && (
                               <span className="mt-0.5 block text-[12.5px] text-muted">
                                 {it.detail}
@@ -250,14 +274,15 @@ export function DayView({
       {plan.week && (
         <WeekAside
           week={plan.week}
+          onDate={onDate}
           done={done}
           toggle={toggle}
           canEdit={canEdit}
         />
       )}
-      {openKey && plan.items.some((i) => i.key === openKey) && (
+      {openKey && drawerPlan.items.some((i) => i.key === openKey) && (
         <TaskDrawer
-          plan={plan}
+          plan={drawerPlan}
           itemKey={openKey}
           done={done}
           toggle={toggle}
@@ -275,13 +300,17 @@ function WeekAside({
   done,
   toggle,
   canEdit,
+  onDate,
 }: {
   week: Week;
+  onDate: (d: string) => void;
   done: Set<string>;
   toggle: (key: string, v: boolean) => void;
   canEdit: boolean;
 }) {
   const sent = week.sends.filter((_, i) => done.has(sendKey(week, i))).length;
+  const seances = week.cible ? seanceKeys(week) : [];
+  const nDone = seancesDone(week, done);
   return (
     <div className="flex flex-col gap-5 self-start">
       <section className="card p-5">
@@ -318,6 +347,34 @@ function WeekAside({
             <dd>{week.goal}</dd>
           </div>
         </dl>
+        {seances.length > 0 && (
+          <div className="mt-4">
+            <div className="flex items-center justify-between">
+              <p className="text-[11.5px] font-semibold text-muted">
+                Séances de la semaine
+              </p>
+              <span className="mono text-[12px] font-semibold">
+                {nDone}/{seances.length}
+              </span>
+            </div>
+            <div className="mt-1.5 flex gap-1.5">
+              {seances.map((k, i) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => onDate(k.slice(0, 10))}
+                  aria-label={`Séance ${i + 1}${done.has(k) ? ", faite" : ""}`}
+                  className={`mono grid h-9 flex-1 place-items-center rounded-lg text-[13px] font-bold ${done.has(k) ? "bg-ok-bg text-ok" : "bg-surface-2 text-muted"}`}
+                >
+                  {done.has(k) ? "✓" : i + 1}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[12px] text-muted">
+              À placer quand vous voulez avant dimanche soir ; samedi, examen C2 sur cette activité.
+            </p>
+          </div>
+        )}
         {week.note && (
           <p className="mt-3 rounded-lg bg-opt-bg px-3 py-2 text-[12.5px] text-opt">
             {week.note}

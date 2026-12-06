@@ -18,7 +18,7 @@ const of = (k: string) => events.find((e) => e.key === k);
 describe("calendrier", () => {
   it("donne une clé unique à chaque événement", () => {
     expect(new Set(events.map((e) => e.key)).size).toBe(events.length);
-    expect(events.length).toBeGreaterThan(900);
+    expect(events.length).toBeGreaterThan(650);
   });
 
   it("place les créneaux, et enchaîne les tâches d'un même trajet", () => {

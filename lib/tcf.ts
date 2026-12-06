@@ -3,7 +3,7 @@
  * (du niveau actuel vers C2), estimation des scores et consignes envoyées à Claude.
  */
 import * as z from "zod/v4";
-import { TCF_GOAL, TCF_LAST_NEW, TCF_ROTATION, addDays, weekOf, type ErrorEntry, type Week } from "./formation";
+import { addDays, CIBLE, TCF_GOAL, TCF_LAST_NEW, TCF_ROTATION, type ErrorEntry, type Week, weekOf } from "./formation";
 
 // ---------------------------------------------------------------------------
 // Niveaux et barèmes
@@ -243,6 +243,13 @@ export function adaptiveLevels(
   return out.sort((a, b) => LEVELS.indexOf(a) - LEVELS.indexOf(b));
 }
 
+/** Examen C2 du samedi : quelques questions B2, puis surtout C1 et C2. */
+export function c2Levels(count: number): Level[] {
+  const b2 = Math.round(count * 0.1);
+  const c1 = Math.round(count * 0.35);
+  return [...Array<Level>(b2).fill("B2"), ...Array<Level>(c1).fill("C1"), ...Array<Level>(count - b2 - c1).fill("C2")];
+}
+
 /** Rotation de la semaine (0 = dimanche), tirée du programme de formation. */
 export const ROTATION: Record<number, { label: string; epreuves: Epreuve[] }> = {
   1: { label: "Compréhension orale", epreuves: TCF_ROTATION[1] },
@@ -300,6 +307,19 @@ export function planFor(kind: TestKind, day: string, est: Estimates): { title: s
         { epreuve: "eo", minutes: OFFICIAL.eo.minutes, tasks: [1, 2, 3] },
       ],
     };
+  // Programme par activité : chaque jour, le test porte sur l'activité de la semaine ; le samedi, examen C2.
+  if (week.cible) {
+    const c = CIBLE[week.cible];
+    const sat = weekdayOf(day) === 6;
+    const title = sat ? `Examen C2 : ${c.label.toLowerCase()}` : c.label;
+    if (c.epreuve === "co" || c.epreuve === "ce") {
+      const count = sat ? OFFICIAL[c.epreuve].count : week.n === 6 ? 10 : 20;
+      return { title, sections: [compr(c.epreuve, sat ? c2Levels(count) : adaptiveLevels(count, est[c.epreuve]))] };
+    }
+    const t = c.task ?? 3;
+    const minutes = c.epreuve === "ee" ? EE_TASK_MINUTES[t] : Math.ceil((EO_TIMING[t].prep + EO_TIMING[t].speak) / 60);
+    return { title, sections: [{ epreuve: c.epreuve, minutes, tasks: [t] }] };
+  }
   // Semaines allégées du programme (fêtes, dernière semaine) : tests raccourcis.
   const n = week.n === 6 || week.n === 13 ? 10 : 20;
   const eeTasks = weekNumber(day) % 2 ? [1, 3] : [2, 3];
@@ -551,6 +571,10 @@ export function buildPartPrompt(o: {
   if (week)
     lines.push(
       `Cours de la semaine ${week.n} : thème « ${week.theme} », grammaire « ${week.grammar ?? "—"} », épreuve à renforcer : ${week.focus.map((f) => f.value).join(", ")}. Environ un tiers des documents porte sur le thème de la semaine ; ${section.epreuve === "co" || section.epreuve === "ce" ? "plusieurs questions testent la compréhension de la grammaire de la semaine en contexte" : "les consignes appellent naturellement la grammaire de la semaine"}.`,
+    );
+  if (week?.cible && weekdayOf(o.today) === 6 && !isComprehension(section.epreuve))
+    lines.push(
+      "Examen du samedi, niveau C2 : sujet exigeant et nuancé (question abstraite ou situation complexe), qui demande un registre soutenu et une argumentation fine ; consignes identiques à celles de l'examen officiel.",
     );
   if (o.estimate != null)
     lines.push(

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
-import type { ErrorEntry } from "@/lib/formation";
+import { CIBLE, type ErrorEntry } from "@/lib/formation";
 import {
   C2_TARGET,
   EPREUVES,
@@ -18,6 +18,7 @@ import {
   nclcOf,
   kindFor,
   planFor,
+  tcfWeek,
   weekdayOf,
   type Epreuve,
   type TcfTest,
@@ -458,6 +459,8 @@ export function TcfView({
     : 0;
   const elapsed = busy ? Math.max(0, now - startedAt) : 0;
   const wd = weekdayOf(today);
+  const fw = tcfWeek(today);
+  const focus = fw?.cible ? CIBLE[fw.cible] : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -662,40 +665,54 @@ export function TcfView({
       <GoalPanel tests={graded} />
 
       {/* ----- Rotation ----- */}
-      <section className="card p-4 sm:p-5" aria-labelledby="tcf-week">
-        <h3 id="tcf-week" className="eyebrow mb-3">
-          Rotation de la semaine · 30 à 45 min par jour
-        </h3>
-        <ol className="grid grid-cols-7 gap-1.5">
-          {WEEK.map((d) => (
-            <li
-              key={d}
-              className={`flex flex-col gap-1 rounded-xl px-1.5 py-2 text-center ${d === wd ? "bg-ink text-surface" : "bg-surface-2"}`}
-            >
-              <span
-                className={`text-[11px] font-semibold ${d === wd ? "" : "text-muted"}`}
+      {focus ? (
+        <section className="card p-4 sm:p-5" aria-labelledby="tcf-week">
+          <h3 id="tcf-week" className="eyebrow mb-2">
+            Activité de la semaine
+          </h3>
+          <p className="text-[16px] font-bold">{focus.label}</p>
+          <p className="mt-1 text-[12.5px] text-muted">
+            Chaque test de la semaine porte sur cette seule activité (séances 2 et 4 du programme). Samedi :
+            examen de niveau C2 sur la même activité. Boucle : expression écrite tâches 1, 2, 3, expression
+            orale tâches 1, 2, 3, compréhension orale, compréhension écrite, puis on recommence.
+          </p>
+        </section>
+      ) : (
+        <section className="card p-4 sm:p-5" aria-labelledby="tcf-week">
+          <h3 id="tcf-week" className="eyebrow mb-3">
+            Rotation de la semaine · 30 à 45 min par jour
+          </h3>
+          <ol className="grid grid-cols-7 gap-1.5">
+            {WEEK.map((d) => (
+              <li
+                key={d}
+                className={`flex flex-col gap-1 rounded-xl px-1.5 py-2 text-center ${d === wd ? "bg-ink text-surface" : "bg-surface-2"}`}
               >
-                {DAY_SHORT[d]}
-              </span>
-              <span className="mono text-[11.5px] leading-tight font-bold">
-                {d === 6
-                  ? "Sam."
-                  : ROTATION[d].epreuves.length
-                    ? ROTATION[d].epreuves
-                        .map((e) => EPREUVE_SHORT[e])
-                        .join("+")
-                    : "Faible"}
-              </span>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-2 text-[12px] text-muted">
-          Samedi : examen blanc complet chaque semaine jusqu&apos;au 6 février
-          (2 h 50, faisable en plusieurs fois). Dimanche : la compréhension la plus éloignée de
-          l&apos;objectif. Chaque épreuve se fait dans le créneau du programme
-          (Jour), puis les exercices du jour reprennent vos erreurs.
-        </p>
-      </section>
+                <span
+                  className={`text-[11px] font-semibold ${d === wd ? "" : "text-muted"}`}
+                >
+                  {DAY_SHORT[d]}
+                </span>
+                <span className="mono text-[11.5px] leading-tight font-bold">
+                  {d === 6
+                    ? "Sam."
+                    : ROTATION[d].epreuves.length
+                      ? ROTATION[d].epreuves
+                          .map((e) => EPREUVE_SHORT[e])
+                          .join("+")
+                      : "Faible"}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-2 text-[12px] text-muted">
+            Samedi : examen blanc complet chaque semaine jusqu&apos;au 6 février
+            (2 h 50, faisable en plusieurs fois). Dimanche : la compréhension la plus éloignée de
+            l&apos;objectif. Chaque épreuve se fait dans le créneau du programme
+            (Jour), puis les exercices du jour reprennent vos erreurs.
+          </p>
+        </section>
+      )}
 
       {/* ----- Historique ----- */}
       {past.length > 0 && (

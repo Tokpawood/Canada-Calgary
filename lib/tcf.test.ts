@@ -66,16 +66,28 @@ describe("plan des tests", () => {
     expect(planFor("quotidien", "2026-11-22", { co: 400, ce: 500 })!.title).toContain("orale"); // dimanche : point faible
   });
 
-  it("suit le programme de formation : examen blanc chaque samedi, repos final", () => {
+  it("suit le programme de formation : examens blancs puis une activité par semaine, repos final", () => {
     expect(kindFor("2026-11-28", true)).toBe("blanc"); // examen blanc n° 1
-    expect(kindFor("2026-12-19", true)).toBe("blanc"); // examen blanc n° 4
+    expect(kindFor("2026-12-19", true)).toBe("quotidien"); // examen C2 de l'activité
     expect(kindFor("2026-12-19", false)).toBe("positionnement");
     const sat = planFor("quotidien", "2026-11-28", { co: 500, ce: 420 })!;
     expect(sat.sections.map((s) => s.epreuve)).toEqual(["ce", "ee"]);
     expect(sat.sections[0].levels).toHaveLength(39);
-    expect(planFor("blanc", "2026-12-19", {})!.title).toBe("TCF Canada blanc n° 4 complet");
+    expect(planFor("blanc", "2026-12-05", {})!.title).toBe("TCF Canada blanc n° 2 complet");
     expect(planFor("quotidien", "2027-02-13", {})).toBeNull();
-    expect(planFor("quotidien", "2026-12-21", {})!.sections[0].levels).toHaveLength(10); // semaine allégée
+  });
+
+  it("semaine par activité : chaque test porte sur l'activité, examen C2 le samedi", () => {
+    const lundi = planFor("quotidien", "2026-12-08", {})!;
+    expect(lundi.sections).toEqual([{ epreuve: "ee", minutes: 15, tasks: [1] }]);
+    const sam = planFor("quotidien", "2026-12-12", {})!;
+    expect(sam.title).toBe("Examen C2 : expression écrite, tâche 1");
+    expect(planFor("quotidien", "2027-01-05", {})!.sections[0]).toMatchObject({ epreuve: "eo", tasks: [2], minutes: 6 });
+    expect(planFor("quotidien", "2027-01-19", { co: 500 })!.sections[0].levels).toHaveLength(20);
+    const co = planFor("quotidien", "2027-01-23", {})!.sections[0].levels!;
+    expect(co).toHaveLength(39);
+    expect(co.filter((l) => l === "C2").length).toBeGreaterThan(19);
+    expect(planFor("quotidien", "2027-01-26", { ce: 500 })!.sections[0].epreuve).toBe("ce");
   });
 });
 

@@ -18,6 +18,7 @@ import {
   dayPlan,
   daysBetween,
   keysUntil,
+  requiredItems,
   phaseOf,
   programKeys,
   programOf,
@@ -192,7 +193,8 @@ export function FormationBoard({
     const due = today > PROGRAM_START ? keysUntil(addDays(ref, -1)) : [];
     const late = due.filter((k) => !done.has(k)).length;
     const todayPlan = dayPlan(ref);
-    const tDone = todayPlan?.items.filter((i) => done.has(i.key)).length ?? 0;
+    const tReq = requiredItems(todayPlan);
+    const tDone = tReq.filter((i) => done.has(i.key)).length;
     const week = weekOf(ref);
     const wKeys = week ? weekKeys(week) : [];
     const wDone = wKeys.filter((k) => done.has(k)).length;
@@ -201,7 +203,7 @@ export function FormationBoard({
       doneProg,
       total: keys.length,
       late,
-      today: { done: tDone, total: todayPlan?.items.length ?? 0 },
+      today: { done: tDone, total: tReq.length },
       week: {
         label: week
           ? `${week.prog === "tcf" ? "TCF" : "IELTS"} · semaine ${week.n}`
@@ -216,8 +218,9 @@ export function FormationBoard({
 
   // La pastille « actions du jour » de la barre latérale suit les cases cochées ici.
   useEffect(() => {
-    const items = dayPlan(today)?.items;
-    if (!items) return;
+    const plan = dayPlan(today);
+    if (!plan) return;
+    const items = requiredItems(plan);
     const remaining = items.filter((i) => !done.has(i.key)).length;
     window.dispatchEvent(
       new CustomEvent(FORMATION_TODAY_EVENT, { detail: { remaining } }),

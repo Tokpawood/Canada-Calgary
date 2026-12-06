@@ -137,9 +137,15 @@ const triple = (d: number) => (d === 3 ? 1 : d === 5 ? 2 : 0);
  * Exercice à faire pour une tâche du jour : un seul sujet par tâche de l'épreuve. Vide si la tâche n'en demande pas,
  * ou si le test TCF Canada du jour fournit déjà le sujet.
  */
-export function exercicesFor(date: string, item: Pick<DayItem, "topic" | "lang" | "tool">): Exercice[] {
+export function exercicesFor(date: string, item: Pick<DayItem, "topic" | "lang" | "tool" | "seance">): Exercice[] {
   const week = weekOf(date);
   if (item.lang !== "tcf" || item.tool === "tcf" || week?.prog !== "tcf" || !SUJETS[week.n]) return [];
+  // Semaine par activité : les séances 1, 3 et 5 prennent chacune un sujet différent de la banque.
+  if (week.cible && item.seance) {
+    if (week.cible === "co" || week.cible === "ce") return [];
+    const list = depuis(week.cible, week.n);
+    return [list[Math.floor((item.seance - 1) / 2) % list.length]];
+  }
   const i = triple(weekday(date));
   const one = (k: Exercice["kind"], at = 0) => [ofWeek(week.n, k)[at]];
   switch (item.topic) {
@@ -158,6 +164,13 @@ export function exercicesFor(date: string, item: Pick<DayItem, "topic" | "lang" 
     default:
       return [];
   }
+}
+
+/** Sujets d'un type, en commençant par le thème de la semaine puis les thèmes suivants. */
+function depuis(kind: Exercice["kind"], n: number): Exercice[] {
+  const groups = sujetsOf(kind);
+  const at = Math.max(0, groups.findIndex((g) => g.n === n));
+  return [...groups.slice(at), ...groups.slice(0, at)].flatMap((g) => g.items);
 }
 
 /** Banque complète d'un type de sujet, par thème. */
