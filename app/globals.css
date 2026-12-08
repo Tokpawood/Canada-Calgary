@@ -864,3 +864,92 @@ html.theme-switching * {
     padding-top: calc(2.25rem + env(safe-area-inset-top, 0px));
   }
 }
+
+/* ------------------------------------------------------------------ téléphone (iPhone X, Android) */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  /* Hauteur réservée à la barre d'onglets du bas (0 sur grand écran). */
+  --dock: calc(58px + env(safe-area-inset-bottom, 0px));
+}
+
+/* En-tête du téléphone : sous l'encoche, et à l'écart des bords arrondis en paysage. */
+.mobile-header {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Barre d'onglets du bas : au-dessus de la barre d'accueil de l'iPhone. */
+.tabbar {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  transition: transform 0.25s var(--ease-out);
+}
+.tabbar-item {
+  min-height: 58px;
+  touch-action: manipulation;
+}
+.tabbar-hidden {
+  transform: translateY(110%);
+}
+
+/* Barres d'action collantes (exercices, test TCF) : posées au-dessus de la barre d'onglets. */
+.bottom-dock {
+  bottom: calc(var(--dock) + 0.75rem);
+}
+
+.sheet-up {
+  animation: sheet-up 0.32s var(--ease-out) both;
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 1023px) {
+  .shell-main {
+    padding-bottom: calc(var(--dock) + 2rem);
+  }
+}
+@media (max-width: 639px) {
+  .shell-main {
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (min-width: 1024px) {
+  html {
+    --dock: 0px;
+  }
+}
+
+/* iOS zoome sur un champ dont le texte fait moins de 16 px : on l'évite sur téléphone. */
+@media (max-width: 639px) {
+  .input,
+  .input-ghost,
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-up,
+  .tabbar {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media print {
+  .tabbar {
+    display: none;
+  }
+}

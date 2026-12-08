@@ -7,7 +7,7 @@ export const APP_NAME = "Projet Canada Calgary";
 /** Cadre des pages publiques (accueil, confidentialité, conditions) : aucune donnée personnelle. */
 export function PublicFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-ink">
+    <div className="flex min-h-dvh flex-col bg-bg text-ink">
       <header className="border-b border-white/10 bg-night text-night-ink" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
         <div className="mx-auto flex w-full max-w-[1080px] items-center justify-between gap-3 px-4 py-4 sm:px-8">
           <Link href="/" className="flex min-w-0 items-center gap-3">

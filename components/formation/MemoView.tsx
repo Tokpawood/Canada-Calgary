@@ -197,7 +197,7 @@ export function MemoView({
             ]}
           />
           {preview ? (
-            <div className="max-h-[60vh] overflow-y-auto rounded-xl border border-line p-4">
+            <div className="max-h-[60dvh] overflow-y-auto rounded-xl border border-line p-4">
               {draft.body.trim() ? <Markdown blocks={previewBlocks} /> : <p className="text-muted">Rien à afficher.</p>}
             </div>
           ) : (

@@ -181,9 +181,9 @@ export function DayView({
                         <button
                           type="button"
                           onClick={() => onOpen(it.key)}
-                          className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
+                          className="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-0.5 text-left sm:flex-row sm:gap-3"
                         >
-                          <span className="mono w-[92px] shrink-0 pt-1 text-[12px] text-muted sm:w-[104px]">
+                          <span className="mono shrink-0 text-[11.5px] text-muted sm:w-[104px] sm:pt-1 sm:text-[12px]">
                             {it.time}
                           </span>
                           <span className="min-w-0 flex-1">

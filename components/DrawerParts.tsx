@@ -96,7 +96,7 @@ export function DrawerCard({ title, sub, aside, children, className = "" }: { ti
 /** Rangée label / valeur en lecture (les champs vides restent discrets). */
 export function ReadRow({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="grid grid-cols-[130px_minmax(0,1fr)] gap-3 border-t border-line py-2.5 first:border-t-0">
+    <div className="grid grid-cols-[104px_minmax(0,1fr)] gap-3 sm:grid-cols-[130px_minmax(0,1fr)] border-t border-line py-2.5 first:border-t-0">
       <dt className="text-[12.5px] text-muted">{label}</dt>
       <dd className="m-0 text-[13.5px] font-semibold break-words whitespace-pre-line">{value || <span className="font-normal text-faint">—</span>}</dd>
     </div>

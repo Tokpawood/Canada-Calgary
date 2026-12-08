@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/Theme";
 import type { Account } from "@/lib/account";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { MobileTabBar } from "@/components/MobileTabBar";
 import { FORMATION_TODAY_EVENT } from "@/lib/formation";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -132,7 +133,7 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
       <aside className="shell-aside no-print sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-white/10 bg-night px-4 pt-5 pb-4 text-night-ink lg:flex">
         <Link
           href="/parcours"
@@ -209,16 +210,15 @@ export function AppShell({
 
       <div className="min-w-0">
         <header
-          className="no-print sticky top-0 z-30 border-b border-white/10 bg-night text-night-ink lg:hidden"
-          style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+          className="mobile-header no-print sticky top-0 z-30 border-b border-white/10 bg-night text-night-ink lg:hidden"
         >
-          <div className="flex items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center justify-between gap-2 px-4 py-2">
             <Link
               href="/parcours"
               className="flex items-center gap-2 font-mono font-semibold"
             >
-              <Logo size={30} animated={false} />
-              <span>
+              <Logo size={28} animated={false} />
+              <span className="text-[15px]">
                 ABJ <span className="text-signal">→</span> YYC
               </span>
             </Link>
@@ -236,11 +236,11 @@ export function AppShell({
                   </span>
                 </span>
               )}
-              <ThemeToggle />
               <Link
                 href="/compte"
                 aria-label="Compte et sécurité"
                 title={account.fullName}
+                className="grid h-10 w-10 place-items-center rounded-full"
               >
                 <Avatar
                   url={account.avatarUrl}
@@ -248,41 +248,25 @@ export function AppShell({
                   size={30}
                 />
               </Link>
-              <SignOut compact />
             </div>
           </div>
-          <nav
-            aria-label="Sections"
-            className="no-scrollbar flex gap-1 overflow-x-auto px-3"
-          >
-            {nav.map((n) => {
-              const active = pathname.startsWith(n.href);
-              const badge = badgeFor(n.href);
-              return (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-t-lg px-3 py-2 text-[13px] font-semibold ${
-                    active
-                      ? "bg-white/10 text-night-ink shadow-[inset_0_-2px_0_var(--signal)]"
-                      : "text-night-muted"
-                  }`}
-                >
-                  {n.label}
-                  {(badge?.alert || badge?.signal) && (
-                    <span className={`mono rounded-full px-1.5 text-[10px] leading-[16px] ${badge.alert ? "bg-bad text-white" : "bg-signal text-black"}`} title={badge.title}>
-                      {badge.text}
-                      <span className="sr-only"> : {badge.title}</span>
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
         </header>
 
-        <main className="shell-main mx-auto w-full max-w-[1180px] px-4 pt-6 pb-20 sm:px-6 lg:px-10 lg:pt-9">
+        <MobileTabBar
+          nav={nav.map((n) => ({ href: n.href, label: n.label, icon: n.icon, badge: badgeFor(n.href) }))}
+          pathname={pathname}
+          extra={
+            <>
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-white/5 px-3 py-2">
+                <span className="text-[14px] font-semibold">Thème</span>
+                <ThemeToggle />
+              </div>
+              <SignOut />
+            </>
+          }
+        />
+
+        <main className="shell-main mx-auto w-full max-w-[1180px] px-4 pt-5 pb-20 sm:px-6 sm:pt-6 lg:px-10 lg:pt-9">
           <OfflineBanner />
           <UpdateBanner />
           {children}

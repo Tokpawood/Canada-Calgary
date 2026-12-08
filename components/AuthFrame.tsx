@@ -12,7 +12,7 @@ const POINTS = ["Étapes, échéances et rappels", "Documents contrôlés et cof
  */
 export function AuthFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-screen bg-bg lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+    <div className="grid min-h-dvh bg-bg lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       <div className="relative hidden overflow-hidden bg-night p-10 text-night-ink lg:flex lg:flex-col xl:p-14">
         <div
           aria-hidden

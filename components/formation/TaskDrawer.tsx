@@ -12,7 +12,7 @@ import { ExerciceCard } from "./ExerciceCard";
 import { LangTag, fmtDay, minutesLabel } from "./shared";
 
 const NAV_BTN =
-  "grid h-8 w-8 place-items-center rounded-lg text-night-muted hover:bg-white/10 hover:text-night-ink disabled:opacity-30 disabled:hover:bg-transparent";
+  "grid h-10 w-10 place-items-center rounded-lg sm:h-8 sm:w-8 text-night-muted hover:bg-white/10 hover:text-night-ink disabled:opacity-30 disabled:hover:bg-transparent";
 
 export function TaskDrawer({
   plan,

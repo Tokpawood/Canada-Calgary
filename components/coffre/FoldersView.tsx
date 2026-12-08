@@ -416,7 +416,7 @@ function AttachPicker({
       {groups.length === 0 ? (
         <p className="mt-3 text-[13px] text-faint">Aucune pièce jointe à ajouter.</p>
       ) : (
-        <div className="mt-3 flex max-h-[45vh] flex-col gap-3 overflow-y-auto pr-1">
+        <div className="mt-3 flex max-h-[45dvh] flex-col gap-3 overflow-y-auto pr-1">
           {groups.map(([doc, list]) => (
             <div key={doc}>
               <p className="eyebrow mb-1">{doc}</p>

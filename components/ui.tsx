@@ -318,13 +318,13 @@ export function Drawer({
                 style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fff 1px, transparent 0)", backgroundSize: "20px 20px" }}
               />
               <div aria-hidden className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-signal opacity-[0.07] blur-3xl" />
-              <div className="absolute right-3.5 z-10 flex items-center gap-1" style={{ top: "calc(0.875rem + env(safe-area-inset-top, 0px))" }}>
+              <div className="absolute right-3.5 z-10 flex items-center gap-1" style={{ top: "calc(0.625rem + env(safe-area-inset-top, 0px))" }}>
                 {topActions}
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Fermer"
-                  className="grid h-8 w-8 place-items-center rounded-lg text-night-muted hover:bg-white/10 hover:text-night-ink"
+                  className="grid h-10 w-10 place-items-center rounded-lg text-night-muted hover:bg-white/10 hover:text-night-ink sm:h-8 sm:w-8"
                 >
                   <IconX size={18} />
                 </button>
@@ -343,7 +343,7 @@ export function Drawer({
             onClick={onClose}
             aria-label="Fermer"
             style={{ top: "calc(1rem + env(safe-area-inset-top, 0px))" }}
-            className="absolute right-4 grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"
+            className="absolute right-3 grid h-10 w-10 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink sm:right-4 sm:h-8 sm:w-8"
           >
             <IconX size={18} />
           </button>

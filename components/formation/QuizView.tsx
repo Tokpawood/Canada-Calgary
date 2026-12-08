@@ -1158,7 +1158,7 @@ export function QuizView({
         (view === "list" ||
           busy === "grade" ||
           answered === current.items.length) && (
-          <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-night px-4 py-3 text-night-ink shadow-lg">
+          <div className="bottom-dock sticky z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-night px-4 py-3 text-night-ink shadow-lg">
             <span className="text-[13px]">
               {busy === "grade" ? (
                 <>

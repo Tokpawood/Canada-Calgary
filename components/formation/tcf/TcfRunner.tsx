@@ -1134,7 +1134,7 @@ export function TcfRunner({
       )}
 
       {confirm && busy === null && (
-        <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-lg">
+        <div className="bottom-dock sticky z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-lg">
           <span className="text-[13.5px]">
             Rendre l&apos;épreuve ?{" "}
             {answered < count && (
